@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Talk2Excel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='../templates/logo.svg') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- Upload Section -->
+  <div id="uploadContainer" class="flex flex-col items-center justify-center p-8 w-full h-full bg-base-100">
+
+    <!-- Title SVG -->
+    <svg width="450" height="150" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#22c55e;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(100,50)">
+        <rect width="60" height="80" rx="10" ry="10" fill="hsl(var(--b3))" stroke="#22c55e" stroke-width="4"/>
+        <text x="30" y="50" font-family="Arial, sans-serif" font-size="18" fill="#22c55e" text-anchor="middle" font-weight="bold">XLS</text>
+        <circle cx="60" cy="70" r="10" fill="#22c55e" />
+        <circle cx="65" cy="75" r="3" fill="white" />
+      </g>
+      <text x="180" y="100" font-family="Poppins, sans-serif" font-size="38" fill="url(#textGrad)" font-weight="600">
+        Talk2Excel
+      </text>
+    </svg>
+
+    <!-- Upload area -->
+    <div class="bg-base-200 p-6 rounded-lg shadow-lg w-full max-w-lg border-2 border-success">
+      <header class="text-center mb-2"></header>
+
+      <div id="uploadSection" class="text-center mb-4">
+        <div id="status" class="text-sm text-base-content/70 mb-4 flex items-center justify-center gap-2">
+          <span id="statusText">Upload an Excel or CSV file to begin.</span>
+          <span id="loader" class="loading loading-spinner loading-sm hidden"></span>
+        </div>
+
+        <input class="file-input file-input-bordered w-full mb-4" type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+
+        <!-- Provider Selection -->
+        <div class="form-control mb-4">
+          <label class="label"><span class="label-text font-semibold">LLM Provider</span></label>
+          <select id="providerSelect" class="select select-bordered w-full mb-2">
+            <option value="gemini">☁️ Gemini (Cloud)</option>
+            <option value="ollama">🖥️ Ollama (Local)</option>
+          </select>
+
+          <!-- Model selector (shown for Ollama) -->
+          <div id="modelSelectContainer" class="hidden">
+            <label class="label"><span class="label-text">Ollama Model</span></label>
+            <select id="modelSelect" class="select select-bordered w-full">
+              <option value="">Loading models...</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="uploadButton" class="btn btn-success w-full max-w-xs mb-4">Upload & Analyze</button> <br/>
+        <button id="skip-view" class="text-gray-500 cursor-pointer">Skip to View</button>
+        <div id="uploadedFileName" class="text-success font-semibold"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Section -->
+  <div id="chatSection" class="hidden flex flex-col h-screen w-full">
+
+    <!-- Navbar -->
+    <div class="navbar bg-neutral text-neutral-content justify-between px-4">
+      <div>
+        <button id="backToBtn" class="text-gray-500 cursor-pointer">Back to Upload</button>
+      </div>
+      <a class="text-lg font-bold">Talk2Excel</a>
+      <div class="flex gap-2">
+        <button id="togglePreviewButton" class="btn btn-outline btn-success btn-sm">Show Data</button>
+        <button id="historyButton" class="btn btn-outline btn-accent btn-sm">Show History</button>
+        <button id="historyButtondel" class="btn btn-outline btn-error btn-sm">Delete History</button>
+      </div>
+    </div>
+
+    <!-- Data Preview Table -->
+    <div id="dataPreviewContainer" class="hidden p-4 bg-base-200 text-sm rounded-lg mx-4 mt-2 overflow-auto max-h-64">
+      <h2 class="text-lg font-bold mb-2">📊 Data Preview</h2>
+      <p id="dataInfo" class="text-base-content/60 mb-2"></p>
+      <div id="dataPreviewTable" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- Chat area -->
+    <div id="chatArea" class="flex flex-col p-4 space-y-2 bg-base-100"></div>
+
+    <!-- History panel -->
+    <div id="historyPanel" class="hidden p-4 bg-base-200 text-sm rounded-lg mx-4 mt-2 overflow-y-auto"></div>
+
+    <!-- Chat input -->
+    <div class="question p-4 bg-base-200 flex items-center gap-2">
+      <input id="questionInput" type="text" class="input input-bordered w-full" style="border-radius: 10px;" placeholder="Ask about your data..." />
+      <button id="sendButton" class="btn btn-success">Send</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

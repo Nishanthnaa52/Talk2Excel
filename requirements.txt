@@ -1,0 +1,8 @@
+Flask
+werkzeug
+python-dotenv
+google-genai
+pandas
+openpyxl
+requests
+numpy
